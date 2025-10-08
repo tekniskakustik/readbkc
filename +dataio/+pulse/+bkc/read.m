@@ -4,7 +4,7 @@
 function [success, y] = read(filepath)
 
 arguments (Input)
-    filepath           char    {mustBeFile}
+    filepath char {mustBeFile}
 end
 
 arguments (Output)

@@ -4,26 +4,26 @@
 classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
 
     properties
-        Calibration dataio.pulse.bkc.calibration
-        Grounding char
-        HighpassFilter char
-        InputRange struct
-        InputSource char
-        LowpassFilter char
-        Name char
+        Calibration      dataio.pulse.bkc.calibration
+        Grounding        char
+        HighpassFilter   char
+        InputRange       struct
+        InputSource      char
+        LowpassFilter    char
+        Name             char
         PhysicalQuantity char
-        Transducer dataio.pulse.bkc.transducer
-        Unit char
+        Transducer       dataio.pulse.bkc.transducer
+        Unit             char
     end
 
     properties (Hidden = true)
-        ChannelId char
-        ChannelType char
+        ChannelId                 char
+        ChannelType               char
         EnablePolarizationVoltage logical
-        ExternalAmplifierGain struct
+        ExternalAmplifierGain     struct
         Interpretation
-        Recorded logical
-        SignalWeighting char
+        Recorded                  logical
+        SignalWeighting           char
     end
 
 
