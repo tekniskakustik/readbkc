@@ -11,5 +11,3 @@ License: BSD 3-Clause, see LICENSE for details
 \
 \
 Copyright (c) 2025, NVH Group AB. All rights reserved.
-\
-\
