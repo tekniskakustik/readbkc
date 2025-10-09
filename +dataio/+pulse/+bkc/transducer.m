@@ -4,12 +4,12 @@
 classdef transducer < matlab.mixin.SetGet & matlab.mixin.Copyable
 
     properties
-        Description char
-        Family char
+        Description  char
+        Family       char
         Manufacturer char
-        Name char
+        Name         char
         SerialNumber int64 = 0
-        Type char
+        Type         char
     end
 
 
