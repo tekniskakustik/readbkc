@@ -4,7 +4,7 @@
 classdef data < matlab.mixin.SetGet & matlab.mixin.Copyable
 
     properties (Dependent = true)
-        NoChannels int64
+        NoChannels         int64
     end
 
     properties

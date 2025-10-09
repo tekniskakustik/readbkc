@@ -50,7 +50,7 @@ classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
 
             arguments (Input)
                 obj
-                S struct
+                S struct {mustBeStruct}
             end
 
             % empty values
@@ -80,7 +80,7 @@ classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
 
             arguments (Input)
                 obj
-                S struct
+                S struct {mustBeStruct}
             end
 
 
