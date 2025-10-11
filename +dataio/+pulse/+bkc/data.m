@@ -12,7 +12,7 @@ classdef data < matlab.mixin.SetGet & matlab.mixin.Copyable
         ChannelInfo     dataio.pulse.bkc.channel
         DataType        char
         Date            char
-        SampleFrequency double
+        SampleFrequency double = 1
         SetupName       char
         TestName        char
         Time            char

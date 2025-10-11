@@ -8,7 +8,7 @@ arguments (Input)
 end
 
 arguments (Output)
-    l struct
+    l        struct
     errorMsg char
 end
 
