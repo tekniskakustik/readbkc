@@ -28,10 +28,10 @@ try
 
 
     str = fread(fid, [1, 5242880], 'uint8=>uint8'); % use first 5 MB
-    idx_seek = strfind(str, uint8('</Storage>'));
-    idx_init = strfind(str, uint8('<?xml'));
+    idx_seek = strfind(str, '</Storage>');
+    idx_init = strfind(str, '<?xml');
     if ~isempty(idx_seek) && ~isempty(idx_init)
-        idx_seek = typecast(str(44+(1:4)), 'uint32');
+        idx_seek = idx_seek(1) + 9; % numel('</Storage>')-1 = 9
         idx_init = idx_init(1);
         is_done = true;
     end
@@ -110,8 +110,11 @@ try
     end
 
 
-    % dataformat & sampling rate
+    % get dataformat
     y.DataType = lower(y.XML.ClockSource.Table(1).Sequence(idxs_sequence(1)).DataTypeAttribute);
+
+
+    % get sample rate
     if isfield(y.XML.ClockSource.Table(1).Sequence(idxs_sequence(1)), 'ChannelInformation')
         y.SampleFrequency = 231211008000/y.XML.ClockSource.Table(1).Sequence(idxs_sequence(1)).ChannelInformation.SamplingPeriod;
     else
@@ -124,7 +127,11 @@ try
         dataformat = [y.DataType, '=>', y.DataType];
         K = ones(1, num_chs);
     else
-        dataformat = [y.DataType, '=>double'];
+        if strcmpi(y.DataType, 'int24')
+            dataformat = 'bit24=>double';
+        else
+            dataformat = [y.DataType, '=>double'];
+        end
         K = ones(1, num_chs);
         for count = 1:num_chs
             K(count) = y.XML.ClockSource.Table(1).Sequence(idxs_sequence(count)).Interpretation.Scale;
@@ -134,29 +141,46 @@ try
 
     % get binary header
     fseek(fid, idx_seek, 'bof');
-    magic_number = int32(0);
-    count = int32(0);
-    target = 439041101;
-    while magic_number ~= int32(target) && count < 120
-        count = count + 1;
-        magic_number = fread(fid, 1, 'int32=>int32');
+    target = uint8([77, 60, 43, 26]); % key component seems to be [60, 43] '<+'
+    start_found = false;
+    count = uint32(0);
+    while ~start_found && count < 480
+        do_continue = false;
+        for idx = 1:numel(target)
+            count = count + 1;
+            val = fread(fid, 1, 'uint8=>uint8');
+            if val ~= target(idx)
+                do_continue = true;
+                break
+            end
+        end
+        if do_continue
+            continue
+        end
+        start_found = true;
     end
-    if magic_number ~= int32(target)
+    if ~start_found
         error('dataio:pulse:bkc:read:binary_data_read_error', 'Can''t find binary header in BKC-file.')
     end
-    y.header = fread(fid, 7+5*num_chs, 'int32=>int32');
-    y.header = [magic_number; y.header];
+    y.header = fread(fid, 7+5*num_chs, 'uint32=>uint32');
 
-    num_per_block = uint64(y.header(7));
-    num_values = uint64(y.header(5));
-    y.TimeSignal = zeros(num_values, num_chs, class(y.TimeSignal));
-    count_val = uint64(1);
-    while count_val < num_values && ~feof(fid)
-        if num_values-count_val+1 < num_per_block
-            num_per_block = num_values-count_val+1;
+
+    num_values = y.header(4);
+
+
+    if num_chs == 1
+        y.TimeSignal = fread(fid, [num_values, 1], dataformat) * K;
+    else
+        num_per_block = y.header(6);
+        y.TimeSignal = zeros(num_values, num_chs, class(y.TimeSignal));
+        count_val = uint32(1);
+        while count_val < num_values && ~feof(fid)
+            if num_values-count_val+1 < num_per_block
+                num_per_block = num_values-count_val+1;
+            end
+            y.TimeSignal(count_val:count_val+num_per_block-1, 1:num_chs) = fread(fid, [num_per_block, num_chs], dataformat) .* K;
+            count_val = count_val + num_per_block;
         end
-        y.TimeSignal(count_val:count_val+num_per_block-1, 1:num_chs) = fread(fid, [num_per_block, num_chs], dataformat) .* K;
-        count_val = count_val + num_per_block;
     end
 
 
