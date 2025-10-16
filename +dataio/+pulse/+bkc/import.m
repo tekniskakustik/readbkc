@@ -44,7 +44,6 @@ Info = struct( ...
 Info.time = datestr(datevec([S.Date, S.Time], [S.DateFormat, S.TimeFormat]), Info.timeFormat); %#ok<DATST>
 
 Info.chNames = {S.ChannelInfo.Name};
-% TODO: add DOF to chNames
 Info.chUnits = {S.ChannelInfo.Unit};
 Info.chSensitivityString = repmat({char.empty()}, 1, S.NoChannels);
 
@@ -58,8 +57,8 @@ for count = 1:S.NoChannels
     unitstr = char(S.ChannelInfo(count).Calibration.Unit);
     val = S.ChannelInfo(count).Calibration.Sensitivity;
     if ~isempty(val)
-        if strcmpi(unitstr, 'V/pa')
-            Info.chSensitivityString{count} = sprintf('%.8g mV/pa', val * 1e3);
+        if strcmpi(unitstr, 'V/Pa')
+            Info.chSensitivityString{count} = sprintf('%.8g mV/Pa', val * 1e3);
         else
             Info.chSensitivityString{count} = strtrim(sprintf(['%.8g ', unitstr], val));
         end
