@@ -15,12 +15,10 @@ end
 
 try
     [success, S] = dataio.pulse.bkc.read(filepath);
-catch err
-    if ~isdeployed()
-        assignin('base', 'err1515', err)
-    end
+catch err1515
+    assignin('base', 'err1515', err1515)
     l = struct();
-    errorMsg = err.message;
+    errorMsg = err1515.message;
     return
 end
 
