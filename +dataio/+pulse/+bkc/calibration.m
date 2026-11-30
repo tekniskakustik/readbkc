@@ -11,6 +11,7 @@ classdef calibration < matlab.mixin.SetGet & matlab.mixin.Copyable
         Unit char
     end
 
+
     properties (Constant = true)
         DateFormat = 'yyyy-mm-dd'
     end
@@ -36,15 +37,21 @@ classdef calibration < matlab.mixin.SetGet & matlab.mixin.Copyable
 
         function importFromXML(obj, S)
 
-            if isfield(S, 'CalibrationDateTime') && ~isempty(S.CalibrationDateTime)
-                if isa(S.CalibrationDateTime, 'datetime')
-                    obj.Date = datestr(S.CalibrationDateTime, obj.DateFormat);
-                elseif ~isempty(char(S.CalibrationDateTime))
-                    obj.Date = datestr(datetime(S.CalibrationDateTime, InputFormat = 'yyyy-MM-dd''T''HH:mm:ss.SSS'), obj.DateFormat);
+            try
+                if isfield(S, 'CalibrationDateTime') && ~isempty(S.CalibrationDateTime)
+                    if isa(S.CalibrationDateTime, 'datetime')
+                        obj.Date = datestr(S.CalibrationDateTime, obj.DateFormat);
+                    elseif isa(S.CalibrationDateTime, 'matlab.io.struct.internal.read.DatetimeWrapper')
+                        obj.Date = char.empty();
+                    elseif ~isempty(char(S.CalibrationDateTime))
+                        obj.Date = datestr(datetime(S.CalibrationDateTime, InputFormat = 'yyyy-MM-dd''T''HH:mm:ss.SSS'), obj.DateFormat);
+                    else
+                        obj.Date = char.empty();
+                    end
                 else
                     obj.Date = char.empty();
                 end
-            else
+            catch
                 obj.Date = char.empty();
             end
             if isfield(S, 'CalibrationGain')
