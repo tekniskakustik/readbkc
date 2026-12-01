@@ -40,8 +40,9 @@ classdef data < matlab.mixin.SetGet & matlab.mixin.Copyable
             end
 
             arguments (Output)
-                y int64
+                y uint32
             end
+
 
             y = numel(obj.ChannelInfo);
 
@@ -54,6 +55,7 @@ classdef data < matlab.mixin.SetGet & matlab.mixin.Copyable
                 obj
                 S struct
             end
+
 
             props = { ...
                 'ApplicationName', ...
@@ -72,15 +74,19 @@ classdef data < matlab.mixin.SetGet & matlab.mixin.Copyable
                     switch class(obj.(prop))
                         case 'char'
                             obj.(prop) = char.empty();
+
                         case 'struct'
                             obj.(prop) = struct.empty();
+
                         otherwise
                             obj.(prop) = [];
+
                     end
                 end
             end
 
             obj.XML = S;
+
         end
 
     end

@@ -44,7 +44,7 @@ try
     end
 
 
-    temp_filepath = [tempname, '.XML'];
+    temp_filepath = [tempname(), '.XML'];
     fid_xml = fopen(temp_filepath, 'W');
     if fid_xml < 0 % failed to open file
         y = 'Failed to open temporary XML file.';

@@ -20,6 +20,7 @@ classdef calibration < matlab.mixin.SetGet & matlab.mixin.Copyable
     methods
 
         function obj = calibration(S)
+
             arguments (Input)
                 S struct = struct.empty()
             end
@@ -27,6 +28,7 @@ classdef calibration < matlab.mixin.SetGet & matlab.mixin.Copyable
             arguments (Output)
                 obj
             end
+
 
             if ~isempty(S)
                 obj.importFromXML(S)
@@ -64,7 +66,7 @@ classdef calibration < matlab.mixin.SetGet & matlab.mixin.Copyable
             else
                 obj.Offset = 0;
             end
-            if isfield(S, 'CalibrationSensitivity')
+            if isfield(S, 'CalibrationSensitivity') && isfield(S.CalibrationSensitivity, 'Text')
                 obj.Sensitivity = S.CalibrationSensitivity.Text;
                 obj.Unit = S.CalibrationSensitivity.UnitAttribute;
             else
@@ -76,7 +78,6 @@ classdef calibration < matlab.mixin.SetGet & matlab.mixin.Copyable
 
     end % end methods
 
-
-end
+end % end classdef
 
 

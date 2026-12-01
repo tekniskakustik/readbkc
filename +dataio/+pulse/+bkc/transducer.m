@@ -24,11 +24,13 @@ classdef transducer < matlab.mixin.SetGet & matlab.mixin.Copyable
                 obj
             end
 
+
             if ~isempty(S)
                 obj.importFromXML(S)
             end
 
         end % end "transducer"
+
 
         function importFromXML(obj, S)
 
@@ -43,8 +45,7 @@ classdef transducer < matlab.mixin.SetGet & matlab.mixin.Copyable
                 obj.Family = char.empty();
             end
             if isfield(S, 'TransducerManufacturer')
-                obj.Manufacturer = S.TransducerManufacturer;
-                obj.Manufacturer = obj.convertManufacturerName(obj.Manufacturer);
+                obj.Manufacturer = obj.convertManufacturerName(S.TransducerManufacturer);
             else
                 obj.Manufacturer = char.empty();
             end
@@ -70,16 +71,28 @@ classdef transducer < matlab.mixin.SetGet & matlab.mixin.Copyable
 
 
     methods (Static = true)
+
         function y = convertManufacturerName(str)
+
+            arguments (Input)
+                str char
+            end
+
+            arguments (Output)
+                y char
+            end
+
+
             if any(strcmpi(str, {'BrÃ¼el & KjÃ¦r', 'B&K'}))
                 y = ['Br', 252, 'el & Kj', 230, 'r'];
             else
                 y = str;
             end
-        end
-    end
 
+        end % "convertManufacturerName"
 
-end
+    end % end static methods
+
+end % end classdef
 
 

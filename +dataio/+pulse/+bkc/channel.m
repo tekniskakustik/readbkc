@@ -50,8 +50,9 @@ classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
 
             arguments (Input)
                 obj
-                S struct
+                S   struct
             end
+
 
             % empty values
             obj.Grounding = char.empty();
@@ -62,16 +63,15 @@ classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
             obj.SignalWeighting = char.empty();
 
             % actual values
-            obj.Name = char(S.NameAttribute);
+            obj.Name = strtrim(char(S.NameAttribute));
             obj.PhysicalQuantity = S.Interpretation.Unit.Part.PhysicalQuantity;
-            obj.Unit = S.Interpretation.Unit.Part.Text;
+            obj.Unit = strtrim(char(S.Interpretation.Unit.Part.Text));
 
             % empty
             obj.Calibration = dataio.pulse.bkc.calibration();
 
             % empty
             obj.Transducer = dataio.pulse.bkc.transducer();
-
 
         end
 
@@ -80,7 +80,7 @@ classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
 
             arguments (Input)
                 obj
-                S struct
+                S   struct
             end
 
 
@@ -111,14 +111,15 @@ classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
                     switch class(obj.(prop))
                         case 'char'
                             obj.(prop) = char.empty();
+
                         case 'struct'
                             obj.(prop) = struct.empty();
+
                         otherwise
                             obj.(prop) = [];
                     end
                 end
             end
-
 
             % convert from text to logical
             props = { ...
@@ -134,22 +135,17 @@ classdef channel < matlab.mixin.SetGet & matlab.mixin.Copyable
                 end
             end
 
-
             % extract/update calibration data
             obj.Calibration = dataio.pulse.bkc.calibration(S);
-
 
             % extract/update transducer data
             obj.Transducer = dataio.pulse.bkc.transducer(S);
 
-
-            obj.Unit = strrep(obj.Calibration.Unit, 'V/', char.empty());
-
+            obj.Unit = strtrim(strrep(obj.Calibration.Unit, 'V/', char.empty()));
 
         end % end "importFromXML"
 
     end % end methods
-
 
 end % end classdef
 
